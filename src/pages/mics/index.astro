@@ -21,11 +21,12 @@ const byType = types.map((t) => ({
 }));
 ---
 
-<Base title="麥克風頻響資料庫" description="從官方頻響圖描點還原的麥克風頻率響應資料庫">
+<Base title="麥克風頻響資料庫" description="由官方頻響圖數位化的麥克風頻率響應資料庫">
   <h1>麥克風頻響資料庫</h1>
   <p>
     {mics.length} 支麥克風、{mics.reduce((n, m) => n + m.curves.length, 0)} 條頻響曲線。
-    全部從官方 spec sheet 描點還原、逐點驗證；曲線逐點忠於量測數據，不平滑、不重採樣。
+    只收原廠數值，或由官方圖表數位化並經驗證的曲線，各曲線的來源類型列在單支頁面。
+    圖表固定顯示 20 Hz–20 kHz，原廠沒有資料的頻段保持空白。
   </p>
 
   <div class="mic-filter">
