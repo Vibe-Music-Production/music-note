@@ -1,10 +1,13 @@
 ---
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
+import { getAllMics } from '../lib/mics';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const notes = await getCollection('theory');
 const framingCount = notes.filter((n) => n.data.series === 'framing').length;
+const mics = getAllMics();
+const curveCount = mics.reduce((n, m) => n + m.curves.length, 0);
 const epistCount = notes.filter((n) => n.data.series === 'epistemology').length;
 ---
 
@@ -12,8 +15,8 @@ const epistCount = notes.filter((n) => n.data.series === 'epistemology').length;
   <h1>阿澈的音樂筆記</h1>
   <p>
     這裡放兩類東西：<strong>混音的理論思考</strong>——工具如何建構聲音的意義、
-    expertise 如何成熟；以及一個<strong>麥克風頻響資料庫</strong>——從官方頻響圖
-    描點還原的精確數據與互動圖表。
+    expertise 如何成熟；以及一個<strong>麥克風頻響資料庫</strong>——由官方頻響圖
+    數位化的數據與互動圖表。
   </p>
 
   <h2>理論筆記</h2>
@@ -25,8 +28,8 @@ const epistCount = notes.filter((n) => n.data.series === 'epistemology').length;
 
   <h2>麥克風頻響資料庫</h2>
   <p>
-    45 支麥克風、60 條頻響曲線（含近接效應距離族），全部從官方 spec sheet
-    描點還原、逐點驗證。互動圖表可 hover 讀值。
+    {mics.length} 支麥克風、{curveCount} 條頻響曲線（含近接效應距離族），只收原廠數值，或由
+    官方圖表數位化並經驗證的曲線，每條都標明來源類型。互動圖表可 hover 讀值。
   </p>
   <p><a href={`${base}/mics/`}>→ 瀏覽資料庫</a></p>
 </Base>

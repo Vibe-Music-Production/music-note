@@ -3,6 +3,13 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { load as yamlLoad } from 'js-yaml';
+import {
+  assertFrPoints,
+  assertPolarPoints,
+  parseProvenance,
+  type Provenance,
+  type RawCurveMeta,
+} from './provenance';
 
 const DATA_ROOT = join(process.cwd(), 'data', 'mic-frequency-response', 'data');
 
@@ -15,12 +22,14 @@ export interface FrCurve {
   file: string;
   /** meta.yaml curves[].condition — 曲線的量測條件描述 */
   condition: string;
+  provenance: Provenance;
   points: CurvePoint[];
 }
 
 export interface PolarCurve {
   file: string;
   condition: string;
+  provenance: Provenance;
   /** 頻率族：Hz 數值；pattern 族（如 C414 的 omni/cardioid/figure8）：null */
   freqHz: number | null;
   /** legend 短名：頻率族 "125 Hz"；pattern 族 "Omni" 等 */
@@ -42,7 +51,7 @@ export interface Mic {
   polarCurves: PolarCurve[];
 }
 
-interface MetaCurveEntry {
+interface MetaCurveEntry extends RawCurveMeta {
   file?: string;
   kind?: string;
   condition?: string;
@@ -106,19 +115,23 @@ function loadMic(slug: string): Mic | null {
       (c.kind === undefined || c.kind === 'frequency-response'),
   );
   if (frEntries.length === 0) return null; // polar-only mic：不出頁（FR 是單支頁主體）
-  const curves: FrCurve[] = frEntries.map((c) => ({
-    file: c.file!,
-    condition: c.condition ?? '',
-    points: readCsv(join(dir, c.file!)),
-  }));
+  // 來源契約（#7）：provenance、點數／首末頻率、原廠範圍任一不符即 throw，build 失敗
+  const curves: FrCurve[] = frEntries.map((c) => {
+    const where = `${slug}/${c.file}`;
+    const provenance = parseProvenance(where, c);
+    const points = readCsv(join(dir, c.file!));
+    assertFrPoints(where, points, c, meta.frequency_range_hz);
+    return { file: c.file!, condition: c.condition ?? '', provenance, points };
+  });
   const polarCurves: PolarCurve[] = (meta.curves ?? [])
     .filter((c) => c.kind === 'polar-pattern' && c.file)
-    .map((c) => ({
-      file: c.file!,
-      condition: c.condition ?? '',
-      ...parsePolarName(c.file!),
-      points: readPolarCsv(join(dir, c.file!)),
-    }));
+    .map((c) => {
+      const where = `${slug}/${c.file}`;
+      const provenance = parseProvenance(where, c);
+      const points = readPolarCsv(join(dir, c.file!));
+      assertPolarPoints(where, points, c);
+      return { file: c.file!, condition: c.condition ?? '', provenance, ...parsePolarName(c.file!), points };
+    });
   return {
     slug,
     brand: meta.brand ?? '',

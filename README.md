@@ -17,6 +17,10 @@ music-note/（本 repo）            ← 網站 repo（靜態、無後端）
 └── build 時讀上面的 CSV → 渲染互動圖表
 ```
 
+**來源契約（#7）**：build 時逐條檢查 `meta.yaml` 的來源分類、點數、首末頻率與原廠頻率範圍
+（`src/lib/provenance.ts`），缺漏或未知值會讓 build 失敗。允許的組合與資料 repo 的
+`data/README.md` 一致，資料 repo 新增組合時要同步更新。
+
 設計原則：**CSV 是穩定 contract**，網站與資料庫刻意分開——工具可換，資料不動。總體設計見本 repo issue #1；資料庫端設計見 mic-frequency-response#1。
 
 ## 開發
@@ -25,6 +29,7 @@ music-note/（本 repo）            ← 網站 repo（靜態、無後端）
 npm install
 npm run dev        # http://localhost:4321
 npm run build      # 靜態輸出到 dist/
+npm test           # 來源契約單元測試
 ```
 
 技術棧：Astro（與 [che-cheng-website](https://github.com/kiki830621/che-cheng-website) 同棧）。

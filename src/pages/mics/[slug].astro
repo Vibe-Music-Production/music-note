@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import FRChart from '../../components/FRChart.astro';
 import PolarChart from '../../components/PolarChart.astro';
 import { getAllMics, curveLabel, polarGroups } from '../../lib/mics';
+import { sourceDescription } from '../../lib/provenance';
 
 export async function getStaticPaths() {
   return getAllMics().map((mic) => ({ params: { slug: mic.slug }, props: { mic } }));
@@ -14,7 +15,7 @@ const title = `${mic.brand} ${mic.model}`;
 const polar = polarGroups(mic.polarCurves);
 ---
 
-<Base title={title} description={`${title} 頻率響應曲線（${mic.curves.length} 條，官方 spec sheet 描點還原）`}>
+<Base title={title} description={`${title} 頻率響應曲線（${mic.curves.length} 條，標明資料來源類型）`}>
   <h1>{title}</h1>
   <p class="mic-meta">
     <a href={`${base}/mics/`}>麥克風資料庫</a> · {mic.type}
@@ -23,17 +24,21 @@ const polar = polarGroups(mic.polarCurves);
   </p>
 
   <FRChart curves={mic.curves} />
+  <p class="mic-meta">
+    游標讀值由相鄰資料點以對數頻率內插，僅供顯示，不是官方資料點。沒有曲線的頻段代表沒有收錄資料。
+  </p>
 
   <h2>曲線</h2>
   <table class="curve-notes">
     <thead>
-      <tr><th>曲線</th><th>量測條件</th></tr>
+      <tr><th>曲線</th><th>量測條件</th><th>資料來源</th></tr>
     </thead>
     <tbody>
       {mic.curves.map((c) => (
         <tr>
           <td>{curveLabel(c.file)}</td>
           <td>{c.condition}</td>
+          <td>{sourceDescription(c.provenance)}</td>
         </tr>
       ))}
     </tbody>
@@ -56,9 +61,9 @@ const polar = polarGroups(mic.polarCurves);
 
   <h2>資料來源</h2>
   <p class="mic-meta">
-    數據由官方頻響圖描點還原（<a href={mic.sourceUrl} rel="noopener">原廠 spec sheet</a>），
-    為 frequency→dB 的事實對應；曲線逐點忠於還原數據，未平滑、未重採樣。
-    數位化與驗證方法見
+    官方來源：<a href={mic.sourceUrl} rel="noopener">原廠文件</a>。各曲線的取得方式見上表；
+    由圖表數位化的數據不等於原廠發布的原始數值。圖上的線直接連接資料庫中的點，未另外平滑。
+    收錄規則與驗證方法見
     <a href="https://github.com/PsychQuantMusic/mic-frequency-response" rel="noopener">mic-frequency-response</a>。
   </p>
 </Base>

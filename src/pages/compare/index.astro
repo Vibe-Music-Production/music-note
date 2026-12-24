@@ -14,7 +14,8 @@ const micList = getAllMics().map((m) => ({
   <h1>比較視圖</h1>
   <p class="mic-meta">
     疊加最多 4 支麥克風的 typical 曲線。Normalize 將各曲線平移至 1 kHz = 0 dB
-    （消除發表基準差異，比的是「形狀」）；預設顯示原始發表值。
+    （消除發表基準差異，比的是「形狀」）；預設顯示資料庫收錄值。
+    Normalize 後的曲線與游標內插讀值都是衍生顯示，不是官方資料點。
   </p>
 
   <div class="cmp-controls">
@@ -50,7 +51,7 @@ const micList = getAllMics().map((m) => ({
   const MAX_SERIES = 4;
   const NS = 'http://www.w3.org/2000/svg';
 
-  type MicData = { slug: string; name: string; type: string; curve: string; points: number[][] };
+  type MicData = { slug: string; name: string; type: string; curve: string; source: string; points: number[][] };
 
   const xOf = (f: number) => M.left + ((Math.log10(f) - LOG_LO) / LOG_SPAN) * PW;
   const fmtF = (f: number) => (f >= 1000 ? `${f / 1000}k` : `${f}`);
@@ -104,7 +105,7 @@ const micList = getAllMics().map((m) => ({
     for (const s of selected) {
       const chip = document.createElement('span');
       chip.className = 'cmp-chip';
-      chip.innerHTML = `<span class="fr-swatch" style="background:var(--series-${s.colorIdx + 1})"></span>${all[s.slug].name} <button aria-label="移除">×</button>`;
+      chip.innerHTML = `<span class="fr-swatch" style="background:var(--series-${s.colorIdx + 1})"></span>${all[s.slug].name}（${all[s.slug].source}） <button aria-label="移除">×</button>`;
       chip.querySelector('button')!.addEventListener('click', () => {
         selected.splice(selected.indexOf(s), 1);
         draw();
